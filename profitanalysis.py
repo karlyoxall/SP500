@@ -1,16 +1,15 @@
-#!/usr/bin/env python
 import argparse
+import warnings
 from datetime import datetime, timedelta
 from itertools import tee
 from pathlib import Path
 
-from holidays import financial_holidays
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import warnings
+from holidays import financial_holidays
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore", category=pd.errors.Pandas4Warning)
@@ -142,6 +141,7 @@ def plot_results(df, top_n):
         return sharpe, max_dd
 
     top_sharpe, top_dd = get_metrics(df.alltoppercentages)
+    bottom_sharpe, bottom_dd = get_metrics(df.allbottompercentages)
     spy_sharpe, spy_dd = get_metrics(df.allspy)
 
     # Reset to default then apply dark to ensure a clean state
@@ -181,18 +181,24 @@ def plot_results(df, top_n):
 
     stats_text = (
         f"Top Portfolio | Sharpe: {top_sharpe:.2f}, MaxDD: {top_dd:.1%}\n"
+        f"Bottom Portfolio | Sharpe: {bottom_sharpe:.2f}, MaxDD: {bottom_dd:.1%}\n"
         f"S&P 500 Index | Sharpe: {spy_sharpe:.2f}, MaxDD: {spy_dd:.1%}"
     )
     # Placing the box in the upper center
     ax1.text(
         0.125,
-        0.1,
+        0.8,
         stats_text,
         transform=ax1.transAxes,
         fontsize=10,
         verticalalignment="top",
         horizontalalignment="center",
-        bbox=dict(boxstyle="round", facecolor="#222222", edgecolor="white", alpha=0.8),
+        bbox={
+            "boxstyle": "round",
+            "facecolor": "#222222",
+            "edgecolor": "white",
+            "alpha": 0.8,
+        },
     )
 
     ax1.set_title(
